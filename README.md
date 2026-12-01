@@ -30,6 +30,21 @@ flowchart TD
 
 The modeling workflow compares a Random Forest regressor with a median-price baseline using MAE, RMSE, and R². Categorical encoding is fitted on the training subset within the model pipeline to reduce data leakage. The application uses the saved model pipeline to generate predictions from user-provided vehicle information.
 
+
+## Model evaluation
+
+The cleaned dataset contains 209,486 records. A reproducible sample of 100,000 rows was split into 80,000 training and 20,000 test records using a random seed of 42. The Random Forest uses 120 trees.
+
+| Model | MAE (USD) | RMSE (USD) | R² |
+| --- | ---: | ---: | ---: |
+| Median-price baseline | 9,449.70 | 14,143.36 | -0.0904 |
+| Random Forest | 5,624.24 | 9,008.36 | 0.5577 |
+
+Compared with the baseline, the Random Forest reduces MAE by 40.48% and RMSE by 36.31% on the held-out test set. Predictions remain estimates of advertised asking prices, not guaranteed sale prices.
+
+Source: [Saved evaluation metrics](outputs/metrics/metrics.json). The model artifact is generated locally by the training command.
+
+
 ## Technologies
 
 | Technology | Purpose |
