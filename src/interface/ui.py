@@ -1,5 +1,6 @@
 
-"""M3-owned Streamlit UI. Reads model artifacts from M2's documented contract."""
+"""M3-owned Streamlit UI for used-car price prediction."""
+
 import logging
 from pathlib import Path
 
@@ -10,9 +11,39 @@ from src.modeling.inference import validate_car, predict_price
 
 LOG = logging.getLogger(__name__)
 
+# Repository root
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def project_path(path_value):
+    """Resolve a configured path relative to the repository root."""
+    path = Path(path_value)
+
+    if path.is_absolute():
+        return path
+
+    return PROJECT_ROOT / path
+
+
+def resolve_chart_path(chart_value):
+    """Find the EDA chart, including the existing double PNG extension."""
+    chart_path = project_path(chart_value)
+
+    candidates = [
+        chart_path,
+        chart_path.with_name(chart_path.name + ".png"),
+    ]
+
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+
+    return chart_path
+
 
 def main():
-    """Render the form, predict, and show a saved EDA figure."""
+    """Render the car form, prediction and EDA chart."""
+
     setup_logging()
 
     st.set_page_config(
@@ -21,21 +52,32 @@ def main():
     )
 
     st.title("Craigslist Used Car Price Predictor")
+
     st.caption(
         "Illustrative estimate of a listing price in USD, "
         "not a confirmed sale price."
     )
 
+    # Load project configuration
     try:
-        cfg = load_config()
-    except (OSError, ValueError, KeyError) as exc:
+        cfg = load_config(PROJECT_ROOT / "config.yaml")
+
+        model_path = project_path(cfg["paths"]["model"])
+        chart_path = resolve_chart_path(cfg["paths"]["chart"])
+
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         st.error(f"Configuration error: {exc}")
         st.stop()
 
+    # Car information form
+    st.subheader("Enter car specifications")
+
     with st.form("car_specs"):
+
         left, right = st.columns(2)
 
         with left:
+
             manufacturer = st.text_input(
                 "Manufacturer",
                 value="toyota"
@@ -58,6 +100,7 @@ def main():
             )
 
         with right:
+
             fuel = st.selectbox(
                 "Fuel",
                 ["gas", "diesel", "hybrid", "electric", "other"]
@@ -68,9 +111,14 @@ def main():
                 ["automatic", "manual", "other"]
             )
 
-        submitted = st.form_submit_button("Predict price")
+        submitted = st.form_submit_button(
+            "Predict price",
+            use_container_width=True
+        )
 
+    # Prediction
     if submitted:
+
         try:
             car = validate_car(
                 int(year),
@@ -82,36 +130,53 @@ def main():
             )
 
             amount = predict_price(
-                cfg["paths"]["model"],
+                model_path,
                 car
             )
+
+            st.success("Prediction completed successfully.")
 
             st.metric(
                 "Estimated listing price (USD)",
                 f"${amount:,.0f}"
             )
 
-        except (ValueError, FileNotFoundError) as exc:
+        except FileNotFoundError:
+            st.warning(
+                "The trained M2 model is not available yet. "
+                f"Expected location: {model_path}. "
+                "Prediction will work after the trained model is added."
+            )
+
+        except ValueError as exc:
             st.warning(str(exc))
 
         except Exception:
             LOG.exception("Unexpected prediction error")
+
             st.error(
                 "Prediction failed. See application logs for details."
             )
 
-    st.subheader("Exploratory data analysis")
+    # EDA visualization from M1
+    st.divider()
 
-    fig = Path(cfg["paths"]["chart"])
+    st.subheader("Exploratory Data Analysis")
 
-    if fig.exists():
+    if chart_path.is_file():
+
         st.image(
-            str(fig),
+            str(chart_path),
             caption="Distribution of cleaned Craigslist listing prices"
         )
+
+        st.success("M1 EDA chart loaded successfully.")
+
     else:
+
         st.info(
-            "Run the data processing command to create the EDA visualization."
+            "EDA chart is not available yet. "
+            f"Expected location: {chart_path}"
         )
 
 
