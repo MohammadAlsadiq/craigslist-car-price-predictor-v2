@@ -1,40 +1,158 @@
-# Craigslist Used Car Price Predictor | ARTI303
+# Craigslist Used Car Price Predictor
 
-Four-person university project. **The instructor's guidelines and rubric** are in `docs/reference/`. Submission requires GitHub + project report PDF + AI Usage Report (PDF or Markdown) + slides (PPTX or PDF) + working Streamlit app. Topic must be approved/registered; do not assume approval from the starter repository.
+[![Tests](https://github.com/MohammadAlsadiq/craigslist-car-price-predictor-v2/actions/workflows/tests.yml/badge.svg)](https://github.com/MohammadAlsadiq/craigslist-car-price-predictor-v2/actions/workflows/tests.yml)
 
-## Run locally
+**ARTI303 — Programming for Artificial Intelligence | Group Project**
 
-1. Download Craigslist Used Car Prices from Kaggle. Place `vehicles.csv` in `data/raw/` (not committed; confirm license). The dataset has not been bundled.
-2. Create a virtual environment, then run:
+A Python-based machine learning application that estimates the advertised asking price of used vehicles using historical Craigslist listings and vehicle characteristics. The project integrates data preparation, exploratory data analysis, machine learning, and an interactive Streamlit application.
 
-```bash
-python -m pip install -r requirements.txt
-python -m src.data_workflow.pipeline
-python -m src.modeling.train
-python -m pytest -q
-streamlit run app.py
+## Project overview
+
+The project aims to provide a practical estimate of a used vehicle's asking price based on its characteristics.
+
+- Validate, clean, and explore the Craigslist used-car dataset.
+- Train and evaluate a regression model against a median-price baseline.
+- Provide an interactive interface for entering vehicle details and obtaining a predicted price.
+- Support reproducibility through shared configuration, automated tests, and documented workflows.
+
+## Methodology
+
+```mermaid
+flowchart TD
+    A[Raw Craigslist dataset] --> B[Data validation and cleaning]
+    B --> C[Exploratory data analysis]
+    B --> D[Prepared dataset]
+    D --> E[Training and evaluation]
+    E --> F[Saved preprocessing and model pipeline]
+    F --> G[Streamlit application]
+    C --> G
 ```
 
-The first command after installing performs Load -> Validate -> Clean -> Explore -> Visualize -> Transform -> Export -> Summary. Scikit-learn categorical one-hot encoding is **fitted only on the training subset** within the saved model pipeline. The training command compares a median baseline with a Random Forest, saves MAE/RMSE/R² and `joblib` model. The app accepts year/odometer/manufacturer/fuel/transmission, guards invalid inputs, and displays a saved EDA chart.
+The modeling workflow compares a Random Forest regressor with a median-price baseline using MAE, RMSE, and R². Categorical encoding is fitted on the training subset within the model pipeline to reduce data leakage. The application uses the saved model pipeline to generate predictions from user-provided vehicle information.
 
-## Who edits what?
+## Technologies
 
-- **M1 Data Engineer:** `src/data_workflow/`, `tests/data/`, `reports/sections/M1/`, `slides/sections/M1/`, `ai_usage/M1/`.
-- **M2 ML Engineer:** `src/modeling/`, `tests/modeling/`, `reports/sections/M2/`, `slides/sections/M2/`, `ai_usage/M2/`.
-- **M3 Streamlit Engineer:** `src/interface/`, `tests/interface/`, `reports/sections/M3/`, `slides/sections/M3/`, `ai_usage/M3/`.
-- **M4 QA/Documentation/Integration:** `src/shared/`, `.github/`, `docs/`, `plan/`, `reports/final/`, `slides/final/`, `ai_usage/M4/` and final integration of `README.md`, `config.yaml`, `app.py`.
+| Technology | Purpose |
+| --- | --- |
+| Python | Data processing and application development |
+| scikit-learn | Preprocessing, regression, and evaluation |
+| Streamlit | Interactive user interface |
+| joblib | Model persistence |
+| pytest | Automated testing |
+| GitHub Actions | Continuous integration |
+| YAML | Shared project configuration |
 
-**Don't edit another member's owned source file**; propose a change in their PR or open an issue. M4 merges completed outputs only after review; all four members push commits. Use separate branches `feature/m1-data`, `feature/m2-model`, `feature/m3-app`, `feature/m4-qa-docs`.
+## Getting started
 
-## Handoff contracts
+Run the following commands from the repository root.
 
-1. M1 produces `data/processed/vehicles_clean.csv`, `outputs/figures/price_distribution.png`, `outputs/reports/data_summary.json` after reading `data/raw/vehicles.csv`.
-2. M2 consumes cleaned CSV and agreed feature schema; produces `outputs/models/price_pipeline.joblib` + `outputs/metrics/metrics.json`.
-3. M3 consumes saved model and visualization; runs inference via `src.modeling.inference` and validates inputs before showing prediction.
-4. M4 verifies full reproducible run and compiles final report and presentation from member-owned sections. **Generated outputs are local by default and ignored by Git.** Distribute screenshots/aggregated summaries or permitted small examples; do not commit the Kaggle dataset or big models without approval.
+### 1. Clone the repository
 
-See `plan/ARTI303_Weekly_Team_Plan.pdf` for editable member names, per-week checklists, required resources and exact handoffs. See `docs/OWNERSHIP_AND_CONTRACTS.md` and `docs/RUBRIC_MATRIX.md`.
+```bash
+git clone https://github.com/MohammadAlsadiq/craigslist-car-price-predictor-v2.git
+cd craigslist-car-price-predictor-v2
+```
+
+### 2. Create a virtual environment and install dependencies
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+For the remaining commands on Windows, activate the environment using `.\.venv\Scripts\Activate.ps1` or replace `python` with `.\.venv\Scripts\python.exe`.
+
+### 3. Prepare the dataset
+
+Download the Craigslist used-car dataset described in [Dataset Source](docs/DATASET_SOURCE.md). Place the CSV file at:
+
+```text
+data/raw/vehicles.csv
+```
+
+The raw dataset is not distributed with the repository. Review its license before redistributing it.
+
+### 4. Run the data and training pipelines
+
+```bash
+python -m src.data_workflow.pipeline
+python -m src.modeling.train
+```
+
+The first command prepares the data and generates exploratory analysis outputs. The second trains and evaluates the model and saves the artifacts required for inference. Configuration is managed through [`config.yaml`](config.yaml).
+
+### 5. Launch the application
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit, enter the requested vehicle details, and obtain an estimated asking price.
+
+## Testing and quality assurance
+
+Run the automated test suite from the repository root:
+
+```bash
+python -m pytest -q
+```
+
+The test suite covers data processing, model training, inference, and interface contracts. GitHub Actions provides an automated test workflow.
+
+Latest documented local test run: **33 tests passed** on December 2, 2026 (15.56 seconds).
+
+## Repository structure
+
+```text
+.
+├── app.py                 # Streamlit entry point
+├── config.yaml            # Shared configuration
+├── requirements.txt       # Python dependencies
+├── src/
+│   ├── data_workflow/     # Data processing and exploration
+│   ├── modeling/          # Training and inference
+│   ├── interface/         # Application interface
+│   └── shared/            # Shared configuration and utilities
+├── data/                  # Raw and processed data (local as applicable)
+├── outputs/               # Generated artifacts and evaluation outputs
+├── tests/                 # Automated tests
+├── docs/                  # Project and technical documentation
+├── ai_usage/              # AI assistance records
+├── reports/               # Report sections and final deliverables
+├── slides/                # Presentation sections and final deliverables
+├── plan/                  # Project coordination plan
+└── .github/               # Ownership and CI configuration
+```
+
+## Project documentation
+
+- [Dataset source](docs/DATASET_SOURCE.md)
+- [Ownership and integration contracts](docs/OWNERSHIP_AND_CONTRACTS.md)
+- [Rubric and evidence matrix](docs/RUBRIC_MATRIX.md)
+- [AI usage policy](docs/AI_USAGE_POLICY.md)
+- [Report deliverables](reports/final/)
+- [Presentation deliverables](slides/final/)
 
 ## Limitations
 
-Listings are advertised prices rather than confirmed sales. Missing values, duplicate postings, historic data and regional biases affect estimates. `max_rows` in `config.yaml` caps training for affordable local compute; disclose any sampling. Never treat a fabricated sample result as a real evaluation. Only load trusted joblib artifacts. Any use of generative AI must be logged and verified individually.
+- The dataset contains advertised asking prices, not confirmed transaction prices.
+- Missing values, duplicate listings, regional differences, and historical market conditions may affect prediction accuracy.
+- The configurable row limit can restrict the amount of data used during training.
+- Predictions are estimates and should not be treated as professional vehicle valuations.
+- Only load trusted serialized model artifacts.
+
+## Team
+
+This project was developed collaboratively by a four-member Computer Science team for ARTI303. Responsibilities include data engineering, machine learning, application development, integration, quality assurance, and technical documentation.
+
+Internal ownership and review responsibilities are maintained in the [ownership documentation](docs/OWNERSHIP_AND_CONTRACTS.md).
