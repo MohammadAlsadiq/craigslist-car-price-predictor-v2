@@ -7,6 +7,4 @@ __pycache__/
 data/raw/*.csv
 data/processed/*.csv
 outputs/models/*.joblib
-outputs/figures/*.png
-outputs/metrics/*.json
-outputs/reports/*.json
+

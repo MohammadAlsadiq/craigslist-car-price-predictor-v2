@@ -1,0 +1,17 @@
+{
+  "rows": 100000,
+  "source_cleaned_rows": 209486,
+  "sampled": true,
+  "train_rows": 80000,
+  "test_rows": 20000,
+  "mae": 5624.235039616434,
+  "rmse": 9008.362002331767,
+  "r2": 0.5576582302371322,
+  "baseline_mae": 9449.70255,
+  "baseline_rmse": 14143.363196550883,
+  "baseline_r2": -0.09036443935231131,
+  "test_size": 0.2,
+  "random_state": 42,
+  "n_estimators": 120,
+  "max_rows": 100000
+}
