@@ -14,7 +14,7 @@ def load(path):
     """Load source CSV with useful failure messages."""
     try:
         return pd.read_csv(path, low_memory=False)
-    except (OSError, pd.errors.ParserError) as exc:
+    except (OSError, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
         LOG.exception('Cannot load source CSV')
         raise RuntimeError(f'Could not load {path}: {exc}') from exc
 
